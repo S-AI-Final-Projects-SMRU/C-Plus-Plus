@@ -15,7 +15,14 @@
  */
 
 #include <cassert>   /// for assert
+#include <cstddef>   /// for std::size_t
+#include <cstdint>   /// for std::int64_t
 #include <iostream>  /// for IO operations
+#include <sstream>   /// for std::ostringstream
+#include <string>    /// for std::string
+#include <vector>    /// for std::vector
+
+using std::int64_t;
 
 /**
  * @brief Mathematical algorithms
@@ -23,10 +30,13 @@
  */
 namespace math {
 /**
- * @brief Function to check if the given number is prime or not.
- * @param num number to be checked.
+ * @brief Checks whether a signed integer is prime.
+ * @param num Signed integer candidate to check.
  * @return true if number is a prime
  * @return false if number is not a prime.
+ * @details Values at or below 1 return false; 2 is the smallest prime and
+ * returns true. The function checks one candidate and does not mutate input
+ * or external state. It has no range or upper-bound parameter.
  */
 bool is_prime(int64_t num) {
     /*!
@@ -59,19 +69,61 @@ bool is_prime(int64_t num) {
  * @brief Self-test implementations
  * @returns void
  */
-static void tests() {
-    assert(math::is_prime(1) == false);
-    assert(math::is_prime(2) == true);
-    assert(math::is_prime(3) == true);
-    assert(math::is_prime(4) == false);
-    assert(math::is_prime(-4) == false);
-    assert(math::is_prime(7) == true);
-    assert(math::is_prime(-7) == false);
-    assert(math::is_prime(19) == true);
-    assert(math::is_prime(50) == false);
-    assert(math::is_prime(115249) == true);
+static void expect_is_prime(int64_t num, bool expected) {
+    const bool actual = math::is_prime(num);
+    std::cout << "is_prime(" << num << ") expected "
+              << (expected ? "true" : "false") << ", actual "
+              << (actual ? "true" : "false") << '\n';
+    assert(actual == expected);
+}
 
-    std::cout << "All tests have successfully passed!" << std::endl;
+static std::string format_values(const std::vector<int64_t> &values) {
+    std::ostringstream output;
+    output << '{';
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (i > 0) {
+            output << ", ";
+        }
+        output << values[i];
+    }
+    output << '}';
+    return output.str();
+}
+
+static void tests() {
+    // Boundary: values at or below 1 are not prime; 2 is the first prime.
+    expect_is_prime(-1, false);
+    expect_is_prime(0, false);
+    expect_is_prime(1, false);
+    expect_is_prime(2, true);
+
+    // Composite and prime inputs from the requested interior values.
+    expect_is_prime(9, false);
+    expect_is_prime(11, true);
+    expect_is_prime(12, false);
+    expect_is_prime(3, true);
+    expect_is_prime(4, false);
+    expect_is_prime(-4, false);
+    expect_is_prime(7, true);
+    expect_is_prime(-7, false);
+
+    const std::vector<int64_t> expected_primes = {2, 3, 5, 7, 11};
+    std::vector<int64_t> actual_primes;
+    for (int64_t candidate = 0; candidate < 12; ++candidate) {
+        if (math::is_prime(candidate)) {
+            actual_primes.push_back(candidate);
+        }
+    }
+    std::cout << "Primes below exclusive bound 12 expected "
+              << format_values(expected_primes) << ", actual "
+              << format_values(actual_primes) << '\n';
+    assert(actual_primes == expected_primes);
+
+    expect_is_prime(19, true);
+    expect_is_prime(50, false);
+    expect_is_prime(115249, true);
+    std::cout << "All prime-boundary tests have successfully passed (16 assertions)."
+              << std::endl;
 }
 
 /**
