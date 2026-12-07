@@ -1,0 +1,4 @@
+Temporary mutation: floor(log10(n) + 1) -> floor(log10(n) + 2)
+Expected: nonzero exit status
+Actual exit status: 1
+FAIL: source anchor 5492: expected 4.000000, got 5.000000
