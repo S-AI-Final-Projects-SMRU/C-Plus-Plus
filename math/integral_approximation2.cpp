@@ -58,13 +58,15 @@ using Function = std::function<double(
  * @param pdf The pdf to sample
  * @param num_samples The number of samples to generate
  * @param discard How many samples should be discarded at the start
+ * @param seed The random engine seed (defaults to the current time)
  * @returns A vector of size num_samples with samples distributed according to
  * the pdf
  */
 std::vector<double> generate_samples(const double& start_point,
                                      const Function& pdf,
                                      const uint32_t& num_samples,
-                                     const uint32_t& discard = 100000) {
+                                     const uint32_t& discard = 100000,
+                                     const uint32_t& seed = time(nullptr)) {
     std::vector<double> samples;
     samples.reserve(num_samples);
 
@@ -73,7 +75,7 @@ std::vector<double> generate_samples(const double& start_point,
     std::default_random_engine generator;
     std::uniform_real_distribution<double> uniform(0.0, 1.0);
     std::normal_distribution<double> normal(0.0, 1.0);
-    generator.seed(time(nullptr));
+    generator.seed(seed);
 
     for (uint32_t t = 0; t < num_samples + discard; ++t) {
         // Generate a new proposal according to some mutation strategy.
@@ -130,6 +132,7 @@ double integral_monte_carlo(const double& start_point, const Function& function,
  * @brief Self-test implementations
  * @returns void
  */
+#ifndef INTEGRAL_APPROXIMATION2_TEST
 static void test() {
     std::cout << "Disclaimer: Because this is a randomized algorithm,"
               << std::endl;
@@ -216,3 +219,4 @@ int main() {
     test();  // run self-test implementations
     return 0;
 }
+#endif
