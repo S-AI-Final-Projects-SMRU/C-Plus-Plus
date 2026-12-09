@@ -51,7 +51,7 @@ namespace ciphers {
             inline char get_char(const int x) {
                 // By adding 65 we are scaling 0-25 to 65-90. 
                 // Which are in fact ASCII values of A-Z. 
-                return char(x + 65); 
+                return static_cast<char>(x + 'A');
             }
             /**
              * This function finds value for given character (i.e.0-25)
@@ -114,6 +114,7 @@ void test() {
     std::string encrypted1 = ciphers::vigenere::encrypt(text1, "TESLA");
     std::string decrypted1 = ciphers::vigenere::decrypt(encrypted1, "TESLA");
     assert(text1 == decrypted1);
+    assert(encrypted1 == "GMCZLTXWDLT");
     std::cout << "Original text : " << text1;
     std::cout << " , Encrypted text (with key = TESLA) : " << encrypted1;
     std::cout << " , Decrypted text : "<< decrypted1 << std::endl;
@@ -122,9 +123,14 @@ void test() {
     std::string encrypted2 = ciphers::vigenere::encrypt(text2, "REALLY");
     std::string decrypted2 = ciphers::vigenere::decrypt(encrypted2, "REALLY");
     assert(text2 == decrypted2);
+    assert(encrypted2 == "XSORWCZX");
     std::cout << "Original text : " << text2;
     std::cout << " , Encrypted text (with key = REALLY) : " << encrypted2;
     std::cout << " , Decrypted text : "<< decrypted2 << std::endl;
+
+    // Test 3: a one-character neighbor of the first supported fixture.
+    assert(ciphers::vigenere::encrypt("NIKOLATESLB", "TESLA") ==
+           "GMCZLTXWDLU");
 }
 
 /** Driver Code */
