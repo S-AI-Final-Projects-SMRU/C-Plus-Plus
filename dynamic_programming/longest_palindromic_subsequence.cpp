@@ -14,6 +14,7 @@
  */
 
 #include <cassert>  /// for assert
+#include <iostream>  /// for std::cout
 #include <string>   /// for std::string
 #include <vector>   /// for std::vector
 
@@ -27,6 +28,23 @@ namespace dynamic_programming {
  * subsequence of a string
  * @param a string whose longest palindromic subsequence is to be found
  * @returns longest palindromic subsequence of the string
+ *
+ * @example
+ * For input `bbbab`, `lps` compares the input with its reverse, `babbb`.
+ * The bottom-up table ends at `L[5][5] = 4`. While rebuilding the answer, at
+ * `(i, j) = (4, 4)` the characters are `a[3] = 'a'` and `reverse[3] = 'b'`.
+ * They differ, so the algorithm compares `L[3][4] = 3` with `L[4][3] = 2`
+ * and moves up, skipping the unmatched `a`. The matching `b` characters then
+ * produce the result `bbbb`.
+ *
+ * @code
+ * const std::string result = dynamic_programming::lps("bbbab");
+ * std::cout << "Worked example: lps(\"bbbab\") = " << result << '\n';
+ * @endcode
+ * Output:
+ * @code
+ * Worked example: lps("bbbab") = bbbb
+ * @endcode
  */
 std::string lps(const std::string& a) {
     const auto b = std::string(a.rbegin(), a.rend());
@@ -88,6 +106,13 @@ static void test() {
     assert(dynamic_programming::lps("abbcbaa") == "abcba");
     assert(dynamic_programming::lps("bbbab") == "bbbb");
     assert(dynamic_programming::lps("") == "");
+
+    const std::string worked_example = dynamic_programming::lps("bbbab");
+    assert(worked_example == "bbbb");
+    std::cout << "Worked example: lps(\"bbbab\") = " << worked_example
+              << '\n';
+
+    assert(dynamic_programming::lps("bbbac") == "bbb");
 }
 
 /**
