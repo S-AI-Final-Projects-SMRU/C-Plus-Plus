@@ -1,0 +1,5 @@
+--- a/search/sublist_search.cpp
++++ b/search/sublist_search.cpp
+@@ printLinkedList traversal
+-        start = start->next;
++        start = (start->next != nullptr) ? start->next->next : nullptr;
