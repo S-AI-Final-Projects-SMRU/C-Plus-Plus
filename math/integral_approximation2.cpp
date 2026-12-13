@@ -45,6 +45,7 @@ namespace monte_carlo {
 
 using Function = std::function<double(
     double&)>;  /// short-hand for std::functions used in this implementation
+using RandomDraw = std::function<double()>;
 
 /**
  * @brief Generate samples according to some pdf
@@ -58,13 +59,21 @@ using Function = std::function<double(
  * @param pdf The pdf to sample
  * @param num_samples The number of samples to generate
  * @param discard How many samples should be discarded at the start
+ * @param seed The random engine seed (defaults to the current time)
+ * @param normal_draw Optional proposal draw source, primarily for deterministic
+ * verification
+ * @param uniform_draw Optional acceptance draw source, primarily for
+ * deterministic verification
  * @returns A vector of size num_samples with samples distributed according to
  * the pdf
  */
 std::vector<double> generate_samples(const double& start_point,
                                      const Function& pdf,
                                      const uint32_t& num_samples,
-                                     const uint32_t& discard = 100000) {
+                                     const uint32_t& discard = 100000,
+                                     const uint32_t& seed = time(nullptr),
+                                     const RandomDraw& normal_draw = {},
+                                     const RandomDraw& uniform_draw = {}) {
     std::vector<double> samples;
     samples.reserve(num_samples);
 
@@ -73,14 +82,14 @@ std::vector<double> generate_samples(const double& start_point,
     std::default_random_engine generator;
     std::uniform_real_distribution<double> uniform(0.0, 1.0);
     std::normal_distribution<double> normal(0.0, 1.0);
-    generator.seed(time(nullptr));
+    generator.seed(seed);
 
     for (uint32_t t = 0; t < num_samples + discard; ++t) {
         // Generate a new proposal according to some mutation strategy.
         // This is arbitrary and can be swapped.
-        double x_dash = normal(generator) + x_t;
+        double x_dash = (normal_draw ? normal_draw() : normal(generator)) + x_t;
         double acceptance_probability = std::min(pdf(x_dash) / pdf(x_t), 1.0);
-        double u = uniform(generator);
+        double u = uniform_draw ? uniform_draw() : uniform(generator);
 
         // Accept "new state" according to the acceptance_probability
         if (u <= acceptance_probability) {
@@ -130,6 +139,7 @@ double integral_monte_carlo(const double& start_point, const Function& function,
  * @brief Self-test implementations
  * @returns void
  */
+#ifndef INTEGRAL_APPROXIMATION2_TEST
 static void test() {
     std::cout << "Disclaimer: Because this is a randomized algorithm,"
               << std::endl;
@@ -216,3 +226,4 @@ int main() {
     test();  // run self-test implementations
     return 0;
 }
+#endif
