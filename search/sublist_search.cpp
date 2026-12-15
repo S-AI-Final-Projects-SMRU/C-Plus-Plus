@@ -26,9 +26,43 @@
  */
 
 #include <cassert>   /// for assert
+#include <cstdlib>   /// for EXIT_FAILURE and std::exit
 #include <cstdint>
 #include <iostream>  /// for IO operations
+#include <sstream>   /// for capturing printed output in tests
+#include <string>
 #include <vector>    /// for std::vector
+
+namespace {
+
+std::size_t printLinkedListAssertionCount = 0;
+
+std::string visibleOutput(const std::string &output) {
+    std::string visible;
+    for (char character : output) {
+        if (character == '\n') {
+            visible += "\\n";
+        } else {
+            visible.push_back(character);
+        }
+    }
+    return visible;
+}
+
+void requirePrintLinkedList(bool condition, const std::string &assertionName,
+                            const std::string &details = "") {
+    ++printLinkedListAssertionCount;
+    if (!condition) {
+        std::cerr << "FAIL: " << assertionName;
+        if (!details.empty()) {
+            std::cerr << "; " << details;
+        }
+        std::cerr << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+}  // namespace
 
 /**
  * @namespace search
@@ -189,6 +223,7 @@ class TestCases {
         testCase_1();
         testCase_2();
         testCase_3();
+        testCase_4();
 
         log("Test Cases over!");
         std::cout << std::endl;
@@ -339,6 +374,74 @@ class TestCases {
 
         deleteList(mainlistLL);
         deleteList(sublistLL);
+    }
+
+    /**
+     * @brief Verifies printLinkedList output for empty, single-node, and
+     * multi-node lists.
+     * @returns void
+     */
+    void testCase_4() {
+        log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+            "~");
+        log("This is test case 4 for printLinkedList:");
+        log("Description:");
+        log("   checks empty, single-node, and multi-node output");
+
+        const auto captureOutput = [](search::sublist_search::Node *list) {
+            std::ostringstream output;
+            std::streambuf *originalOutput = std::cout.rdbuf(output.rdbuf());
+            search::sublist_search::printLinkedList(list);
+            std::cout.rdbuf(originalOutput);
+            return output.str();
+        };
+
+        requirePrintLinkedList(captureOutput(nullptr) == "\n",
+                               "empty list prints only a newline");
+
+        search::sublist_search::Node single;
+        single.data = 42;
+        single.next = nullptr;
+        requirePrintLinkedList(captureOutput(&single) == "->42\n",
+                               "single-node list prints its value");
+
+        search::sublist_search::Node nodeA;
+        search::sublist_search::Node nodeB;
+        search::sublist_search::Node nodeC;
+        nodeA.data = 11;
+        nodeB.data = 22;
+        nodeC.data = 33;
+        nodeA.next = &nodeB;
+        nodeB.next = &nodeC;
+        nodeC.next = nullptr;
+
+        // Distinct values make skipping the middle node observable. Verify the
+        // output and each node field after printing to prove the list is intact.
+        const std::string expectedOutput = "->11->22->33\n";
+        const std::string actualOutput = captureOutput(&nodeA);
+        requirePrintLinkedList(
+            actualOutput == expectedOutput,
+            "printLinkedList emits all A->B->C nodes in order",
+            "expected '->11->22->33\\n', actual '" +
+                visibleOutput(actualOutput) + "'");
+        requirePrintLinkedList(nodeA.data == 11,
+                               "A value remains unchanged after printing");
+        requirePrintLinkedList(nodeB.data == 22,
+                               "B value remains unchanged after printing");
+        requirePrintLinkedList(nodeC.data == 33,
+                               "C value remains unchanged after printing");
+        requirePrintLinkedList(nodeA.next == &nodeB,
+                               "A next pointer remains B after printing");
+        requirePrintLinkedList(nodeB.next == &nodeC,
+                               "B next pointer remains C after printing");
+        requirePrintLinkedList(nodeC.next == nullptr,
+                               "C next pointer remains null after printing");
+
+        log(std::string("[PASS] : TEST CASE 4 PASS (") +
+            std::to_string(printLinkedListAssertionCount) +
+            " named assertions)!");
+        log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+            "~");
     }
 };
 
